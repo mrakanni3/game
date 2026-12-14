@@ -433,6 +433,53 @@ def recover_initial_admin_credentials():
     response.headers["Vary"] = "Authorization"
     return response
 
+@app.route("/admin/recover-username", methods=["GET", "POST"])
+def recover_admin_username():
+    """Reveal the existing administrator username only to someone with the owner reset key."""
+    reset_key = os.environ.get("ADMIN_PASSWORD_RESET_KEY", "")
+    if not reset_key:
+        return "Username recovery is not configured. Set ADMIN_PASSWORD_RESET_KEY in the hosting environment.", 503
+
+    if not request.is_secure and request.remote_addr not in ("127.0.0.1", "::1"):
+        return "Use HTTPS to recover the administrator username.", 400
+
+    if request.method == "GET":
+        page = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator username recovery</title></head>
+<body style="font-family:Arial,sans-serif;max-width:440px;margin:48px auto;padding:0 18px">
+<h2>Administrator username recovery</h2>
+<p>Enter the owner reset key to reveal the existing administrator username.</p>
+<form method="post" autocomplete="off">
+<label>Owner reset key<br><input type="password" name="reset_key" required autocomplete="off" style="width:100%;padding:10px;margin:6px 0 14px"></label>
+<button type="submit" style="padding:10px 18px">Show username</button>
+</form></body></html>"""
+        response = make_response(page)
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    supplied_key = request.form.get("reset_key", "")
+    if not hmac.compare_digest(supplied_key, reset_key):
+        return "Invalid owner reset key.", 401
+
+    admin = Admin.query.first()
+    if not admin:
+        return "No administrator account exists.", 404
+
+    response = make_response(
+        "<!doctype html><html><head><meta charset='utf-8'><title>Admin username</title></head>"
+        "<body style='font-family:Arial,sans-serif;max-width:440px;margin:48px auto;padding:0 18px'>"
+        "<h2>Your administrator username</h2><p><strong>" +
+        __import__("html").escape(admin.username) +
+        "</strong></p><p><a href='/admin/login'>Go to admin login</a></p></body></html>"
+    )
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @app.route("/admin/emergency-reset", methods=["GET", "POST"])
 def emergency_admin_password_reset():
     """Reset the existing administrator password using a separately configured owner key."""
