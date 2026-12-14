@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='tournament-splash.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='pwa-public.css') }}">
+<link rel="manifest" href="{{ url_for('pwa_manifest') }}">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/tournament-icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/tournament-icon-180.png') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{{ tournament_name }}">
+<meta name="mobile-web-app-capable" content="yes">
+{% endblock %}
+{% block body_class %}public-site{% if not state.teams %} fresh-public{% endif %}{% endblock %}
+{% block page_class %}public-page{% endblock %}
+{% block content %}
+<div id="tournament-splash" class="tournament-splash" role="status" aria-live="polite">
+  <div class="splash-brand"><span class="brand-mark">K</span><p>{{ tournament_name }}</p></div>
+	<div class="splash-status"><span class="splash-line"></span><p id="splash-status-text">PREPARING THE ARENA</p></div>
+  <button id="splash-retry" class="button button-gold hidden" type="button">Retry loading</button>
+	<button id="splash-continue" class="splash-continue hidden" type="button">Continue to tournament site</button>
+</div>
+<aside id="install-prompt" class="install-prompt hidden" aria-label="Install tournament app">
+	<div class="install-copy"><strong>INSTALL TOURNAMENT APP</strong><span>Quick access to fixtures, scores and tournament updates.</span><span id="ios-install-help" class="ios-install-help hidden">In Safari, tap Share, then Add to Home Screen.</span></div>
+	<button id="install-app" class="button button-gold" type="button">Install app</button>
+	<button id="dismiss-install" class="install-dismiss" type="button" aria-label="Dismiss install invitation" title="Dismiss">×</button>
+</aside>
+<div id="offline-banner" class="offline-banner hidden" role="status">Offline snapshot · tournament information may be out of date.</div>
+<div id="update-banner" class="update-banner hidden" role="status"><span>A tournament app update is ready.</span><button id="apply-update" type="button">Update</button><button id="dismiss-update" type="button" aria-label="Dismiss update notice">×</button></div>
+<section class="hero" aria-labelledby="hero-title">
+	<div class="hero-slides" aria-hidden="true">
+		<img class="hero-photo is-active" src="{{ url_for('static', filename='images/football-field-friends.webp') }}" alt="" fetchpriority="high" decoding="async">
+		<img class="hero-photo" src="{{ url_for('static', filename='images/young-footballer.webp') }}" alt="" loading="lazy" decoding="async">
+	</div>
+	<div class="hero-scrim"></div>
+	<div class="hero-content">
+		<p id="hero-eyebrow" class="eyebrow hero-eyebrow"><span class="live-pulse"></span> {{ 'TOURNAMENT COMING SOON' if not state.teams else 'THE LIVE TOURNAMENT' }}</p>
+		<h1 id="hero-title">{{ tournament_name }}</h1>
+		<p id="hero-deck" class="hero-deck">{{ 'The stage is set. The competition begins soon.' if not state.teams else 'The road to the final. Every fixture, every result, one champion.' }}</p>
+		<div class="hero-actions"><a id="hero-link" class="button button-gold{% if not state.teams %} hidden{% endif %}" href="{{ '#fixtures' if state.draw_done else '#teams' }}">{{ 'Explore fixtures' if state.draw_done else 'Meet the teams' }} <span aria-hidden="true">↘</span></a><span id="hero-status" class="hero-state">{{ 'Tournament coming soon' if not state.teams else 'Draw pending' }}</span></div>
+	</div>
+	<div id="hero-index" class="hero-index{% if not state.teams %} hidden{% endif %}"><span>COMPETITION</span><b>01</b><i></i><span id="hero-live-tag">{{ 'LIVE' if state.draw_done else 'REGISTERED' }}</span></div>
+</section>
+
+<section id="tournament-strip" class="tournament-strip{% if not state.teams %} hidden{% endif %}" aria-label="Tournament status">
+	<div><span class="strip-label">TEAMS</span><strong id="team-count">—</strong><span>entered</span></div>
+	<div><span class="strip-label">STAGE</span><strong id="stage-name">Awaiting draw</strong></div>
+	<div id="match-progress"{% if not state.draw_done %} class="hidden"{% endif %}><span class="strip-label">MATCHES PLAYED</span><strong id="matches-played">—</strong></div>
+	<div class="live-indicator"><span class="live-pulse"></span><span id="connection-state">Connecting</span></div>
+</section>
+
+<section class="content-section{% if not state.teams %} hidden{% endif %}" id="teams-section">
+	<div class="section-heading"><div><p class="eyebrow">THE CONTENDERS</p><h2>Teams in the draw</h2></div><span class="section-index">01 / 04</span></div>
+	<div id="teams" class="team-grid"><div class="loading-row" aria-label="Loading teams"><span></span><span></span><span></span><span></span></div></div>
+</section>
+
+<section class="content-section{% if not state.draw_done %} hidden{% endif %}" id="fixtures">
+	<div class="section-heading"><div><p class="eyebrow">THE ROAD TO THE FINAL</p><h2>Fixtures & results</h2></div><span class="section-index">02 / 04</span></div>
+	<div id="rounds" class="rounds"><div class="empty-state"><span class="empty-mark">01</span><div><h3>Draw not yet announced</h3><p>Fixtures will appear here as soon as the draw is complete.</p></div></div></div>
+</section>
+
+<section id="placement-wrap" class="content-section placement-section hidden">
+	<div class="section-heading"><div><p class="eyebrow">THE FINAL WEEKEND</p><h2>Podium matches</h2></div><span class="section-index">03 / 04</span></div>
+	<div class="placement-grid"><article id="third" class="placement-card third-card"></article><article id="final" class="placement-card final-card"></article></div>
+</section>
+
+<section id="standings-section" class="content-section standings-section hidden">
+	<div class="section-heading"><div><p class="eyebrow">THE FINISHING ORDER</p><h2>Final standings</h2></div><span class="section-index">04 / 04</span></div>
+	<div id="standings" class="standings"></div>
+</section>
+
+<div id="update-line" class="update-line{% if not state.teams %} hidden{% endif %}"><span class="live-pulse"></span><p id="updated" aria-live="polite">Connecting to the live tournament feed…</p><span>Refreshes automatically</span></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='public.js') }}" defer></script>{% endblock %}

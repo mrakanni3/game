@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#071b20">
+	<title>{{ tournament_name }}</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
+	<link rel="stylesheet" href="{{ url_for('static', filename='tournament.css') }}">
+	<link rel="stylesheet" href="{{ url_for('static', filename='responsive.css') }}">
+	{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+	<header class="topbar">
+		<a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">K</span><span>{{ tournament_name }}</span></a>
+		<nav aria-label="Main navigation">
+			<a href="{{ url_for('index') }}">Competition</a>
+			<a href="{{ url_for('admin_login') }}">Admin</a>
+		</nav>
+	</header>
+	<main class="container {% block page_class %}{% endblock %}">
+		{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}<div class="flash-list" role="status">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+		{% endwith %}
+		{% block content %}{% endblock %}
+	</main>
+	<footer class="site-footer"><span>{{ tournament_name }}</span><span>Live tournament centre</span><a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Photography: Unsplash License</a></footer>
+	{% block scripts %}{% endblock %}
+</body>
+</html>

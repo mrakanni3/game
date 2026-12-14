@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": {{ tournament_name|tojson }},
+  "short_name": "Tournament",
+  "description": {{ (tournament_name ~ ' live fixtures, scores and tournament updates')|tojson }},
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#071b20",
+  "theme_color": "#071b20",
+  "categories": ["sports", "entertainment"],
+  "icons": [
+    {"src": "/static/icons/tournament-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icons/tournament-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

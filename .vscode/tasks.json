@@ -1,0 +1,36 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Read-only database investigation",
+			"type": "shell",
+			"command": ".venv\\Scripts\\python.exe",
+			"args": [
+				"investigate_db_tmp.py"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Read-only evidence probe",
+			"type": "shell",
+			"command": ".venv\\Scripts\\python.exe",
+			"args": [
+				"investigate_db_tmp.py"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Install repaired dependencies",
+			"type": "shell",
+			"command": ".venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"-r",
+				"requirements.txt"
+			],
+			"isBackground": false
+		}
+	]
+}

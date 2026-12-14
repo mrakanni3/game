@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: knockout-tournament-manager
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT app:app
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: knockout-tournament-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_CREDENTIALS_RECOVERY_KEY
+        generateValue: true
+      - key: TOURNAMENT_NAME
+        value: Knockout Tournament Manager
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+databases:
+  - name: knockout-tournament-db
+    plan: free
