@@ -433,6 +433,62 @@ def recover_initial_admin_credentials():
     response.headers["Vary"] = "Authorization"
     return response
 
+@app.route("/admin/emergency-reset", methods=["GET", "POST"])
+def emergency_admin_password_reset():
+    """Reset the existing administrator password using a separately configured owner key."""
+    reset_key = os.environ.get("ADMIN_PASSWORD_RESET_KEY", "")
+    if not reset_key:
+        return (
+            "Emergency password reset is not configured. Set ADMIN_PASSWORD_RESET_KEY "
+            "in the hosting environment, then try again.",
+            503,
+        )
+
+    if not request.is_secure and request.remote_addr not in ("127.0.0.1", "::1"):
+        return "Use HTTPS to reset the administrator password.", 400
+
+    if request.method == "GET":
+        page = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator password reset</title></head>
+<body style="font-family:Arial,sans-serif;max-width:440px;margin:48px auto;padding:0 18px">
+<h2>Administrator password reset</h2>
+<p>Enter the reset key configured by the application owner and choose a new password.</p>
+<form method="post" autocomplete="off">
+<label>Reset key<br><input type="password" name="reset_key" required autocomplete="off" style="width:100%;padding:10px;margin:6px 0 14px"></label>
+<label>New password (at least 14 characters)<br><input type="password" name="new_password" required minlength="14" autocomplete="new-password" style="width:100%;padding:10px;margin:6px 0 14px"></label>
+<label>Confirm new password<br><input type="password" name="confirm_password" required minlength="14" autocomplete="new-password" style="width:100%;padding:10px;margin:6px 0 14px"></label>
+<button type="submit" style="padding:10px 18px">Reset administrator password</button>
+</form></body></html>"""
+        response = make_response(page)
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    supplied_key = request.form.get("reset_key", "")
+    if not hmac.compare_digest(supplied_key, reset_key):
+        return "Invalid reset key.", 401
+    new_password = request.form.get("new_password", "")
+    confirmation = request.form.get("confirm_password", "")
+    if len(new_password) < 14:
+        return "Choose a password with at least 14 characters.", 400
+    if new_password != confirmation:
+        return "The new password entries do not match.", 400
+
+    admin = Admin.query.first()
+    if not admin:
+        return "No administrator account exists to reset.", 404
+    admin.password_hash = generate_password_hash(new_password)
+    admin.initial_password_encrypted = None
+    db.session.commit()
+    response = make_response(
+        "Administrator password reset successfully. <a href='/admin/login'>Go to admin login</a>."
+    )
+    response.headers["Cache-Control"] = "no-store, private"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @app.route("/admin/logout", methods=["POST"])
 @admin_required
 def admin_logout():
